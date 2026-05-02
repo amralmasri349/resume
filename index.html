@@ -568,7 +568,34 @@
                         <div class="project-overlay">
                             <span class="project-category">IoT / Geospatial</span>
                         </div>
-                        <div class="project-icon-bg">📍</div>
+                        <div class="project-icon-display">
+                            <div class="project-icon-glow iot-glow"></div>
+                            <svg class="project-svg-icon" viewBox="0 0 64 64" fill="none">
+                                <!-- Central hub -->
+                                <circle cx="32" cy="32" r="8" fill="url(#iotGrad)" opacity="0.9"/>
+                                <circle cx="32" cy="32" r="4" fill="#fff" opacity="0.8"/>
+                                <!-- Signal rings -->
+                                <circle cx="32" cy="32" r="14" stroke="#22d3ee" stroke-width="1.5" opacity="0.6" fill="none"/>
+                                <circle cx="32" cy="32" r="22" stroke="#22d3ee" stroke-width="1" opacity="0.3" fill="none"/>
+                                <circle cx="32" cy="32" r="29" stroke="#22d3ee" stroke-width="0.7" opacity="0.15" fill="none"/>
+                                <!-- Satellite nodes -->
+                                <circle cx="32" cy="10" r="3" fill="#06b6d4"/>
+                                <circle cx="50" cy="42" r="3" fill="#06b6d4"/>
+                                <circle cx="14" cy="42" r="3" fill="#06b6d4"/>
+                                <!-- Connection lines -->
+                                <line x1="32" y1="24" x2="32" y2="13" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
+                                <line x1="38" y1="36" x2="47" y2="42" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
+                                <line x1="26" y1="36" x2="17" y2="42" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
+                                <!-- Location pin -->
+                                <path d="M32 46 L32 56 M28 56 L36 56" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+                                <defs>
+                                    <radialGradient id="iotGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#22d3ee"/>
+                                        <stop offset="100%" stop-color="#0891b2"/>
+                                    </radialGradient>
+                                </defs>
+                            </svg>
+                        </div>
                     </div>
                     <div class="project-content">
                         <h3>GPS Asset Management System</h3>
@@ -586,7 +613,29 @@
                         <div class="project-overlay">
                             <span class="project-category">Flutter / Mobile</span>
                         </div>
-                        <div class="project-icon-bg">📱</div>
+                        <div class="project-icon-display">
+                            <div class="project-icon-glow flutter-glow"></div>
+                            <svg class="project-svg-icon" viewBox="0 0 64 64" fill="none">
+                                <!-- Flutter bird shape -->
+                                <path d="M36 8 L52 24 L36 40 L28 32 L36 24 L28 16 Z" fill="url(#flutterGrad1)" opacity="0.9"/>
+                                <path d="M36 24 L52 40 L36 56 L28 48 Z" fill="url(#flutterGrad2)" opacity="0.8"/>
+                                <!-- Accent layer -->
+                                <path d="M36 40 L44 32 L36 24 L28 32 Z" fill="#64b5f6" opacity="0.7"/>
+                                <!-- Phone outline -->
+                                <rect x="10" y="18" width="14" height="28" rx="3" stroke="#818cf8" stroke-width="1.5" fill="none" opacity="0.4"/>
+                                <line x1="15" y1="42" x2="19" y2="42" stroke="#818cf8" stroke-width="1" opacity="0.4"/>
+                                <defs>
+                                    <linearGradient id="flutterGrad1" x1="28" y1="8" x2="52" y2="40">
+                                        <stop offset="0%" stop-color="#42a5f5"/>
+                                        <stop offset="100%" stop-color="#1565c0"/>
+                                    </linearGradient>
+                                    <linearGradient id="flutterGrad2" x1="28" y1="24" x2="52" y2="56">
+                                        <stop offset="0%" stop-color="#66bb6a"/>
+                                        <stop offset="100%" stop-color="#2e7d32"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
                     </div>
                     <div class="project-content">
                         <h3>Flutter Applications Portfolio</h3>
