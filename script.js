@@ -5,14 +5,209 @@
 
 // Wait for DOM to be ready
 document.addEventListener('DOMContentLoaded', () => {
+    const flavor = new FlavorEngine();
+    flavor.apply();
     initNeuralBackground();
-    initTypingEffect();
+    initTypingEffect(flavor.flavor);
     initNavigation();
     initScrollAnimations();
     initCounterAnimation();
     initSmoothScroll();
     initSectionGlow();
+    initDownloadButtons();
 });
+
+// ========================================
+// Flavor Engine — Hidden Route System
+// ========================================
+class FlavorEngine {
+    constructor() {
+        const params = new URLSearchParams(window.location.search);
+        this.flavor = params.get('ref') || 'default';
+        if (!['default', 'm1', 'a2', 'f3', 'u4', 'n5'].includes(this.flavor)) {
+            this.flavor = 'default';
+        }
+    }
+
+    apply() {
+        if (this.flavor === 'default') return;
+
+        this.swapTextContent();
+        this.swapEmailHref();
+        this.swapCodeBlock();
+        this.showFlavorBadge();
+    }
+
+    swapTextContent() {
+        const flavorKey = `data-flavor-${this.flavor}`;
+        document.querySelectorAll(`[${flavorKey}]`).forEach(el => {
+            const newContent = el.getAttribute(flavorKey);
+            if (newContent) {
+                if (el.hasAttribute('data-flavor-key')) {
+                    el.innerHTML = newContent;
+                } else {
+                    el.textContent = newContent;
+                }
+            }
+        });
+    }
+
+    swapEmailHref() {
+        const emailBtn = document.getElementById('contact-email-btn');
+        if (!emailBtn) return;
+        const href = emailBtn.getAttribute(`data-href-${this.flavor}`);
+        if (href) emailBtn.href = href;
+    }
+
+    swapCodeBlock() {
+        const codeBlock = document.getElementById('code-block');
+        if (!codeBlock) return;
+        const codeTitle = document.getElementById('code-title');
+
+        const codeBlocks = {
+            a2: {
+                title: 'about_me.py',
+                code: `<code><span class="keyword">class</span> <span class="class-name">AmrAlmasri</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(<span class="param">self</span>):
+        <span class="param">self</span>.name = <span class="string">"Amr Almasri"</span>
+        <span class="param">self</span>.role = <span class="string">"AI Team Leader"</span>
+        <span class="param">self</span>.experience = <span class="number">8</span>  <span class="comment"># years</span>
+
+    <span class="keyword">def</span> <span class="function">skills</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> [
+            <span class="string">"RAG Architecture"</span>,
+            <span class="string">"LLM Integration"</span>,
+            <span class="string">"Python & ML"</span>,
+        ]</code>`
+            },
+            f3: {
+                title: 'about_me.go',
+                code: `<code><span class="keyword">type</span> <span class="class-name">Developer</span> <span class="keyword">struct</span> {
+    Name       <span class="param">string</span>
+    Role       <span class="param">string</span>
+    Experience <span class="param">int</span>
+}
+
+<span class="keyword">func</span> (<span class="param">d</span> *Developer) <span class="function">Skills</span>() []<span class="param">string</span> {
+    <span class="keyword">return</span> []<span class="param">string</span>{
+        <span class="string">"Flutter & Dart"</span>,
+        <span class="string">"Go & Microservices"</span>,
+        <span class="string">"React & TypeScript"</span>,
+        <span class="string">"REST & gRPC APIs"</span>,
+    }
+}</code>`
+            },
+            u4: {
+                title: 'AboutMe.cs',
+                code: `<code><span class="keyword">public class</span> <span class="class-name">AmrAlmasri</span> : <span class="param">MonoBehaviour</span>
+{
+    [<span class="function">SerializeField</span>]
+    <span class="keyword">private string</span> role = <span class="string">"Game Developer"</span>;
+    <span class="keyword">private int</span> experience = <span class="number">8</span>;
+
+    <span class="keyword">string</span>[] <span class="function">GetSkills</span>() => <span class="keyword">new</span>[] {
+        <span class="string">"Unity Engine"</span>,
+        <span class="string">"C# & .NET"</span>,
+        <span class="string">"3D Animation"</span>,
+        <span class="string">"Game Architecture"</span>,
+    };
+}</code>`
+            },
+            n5: {
+                title: 'AboutMe.cs',
+                code: `<code><span class="keyword">public class</span> <span class="class-name">AmrAlmasri</span>
+{
+    <span class="keyword">public string</span> Name => <span class="string">"Amr Almasri"</span>;
+    <span class="keyword">public string</span> Role => <span class="string">".NET Developer"</span>;
+    <span class="keyword">public int</span> Experience => <span class="number">8</span>;
+
+    <span class="keyword">public</span> List<<span class="param">string</span>> <span class="function">GetSkills</span>() => <span class="keyword">new</span>()
+    {
+        <span class="string">"C# & .NET"</span>,
+        <span class="string">"WPF & XAML"</span>,
+        <span class="string">"ASP.NET Core"</span>,
+        <span class="string">"Entity Framework"</span>,
+    };
+}</code>`
+            }
+        };
+
+        const variant = codeBlocks[this.flavor];
+        if (!variant) return;
+        codeBlock.innerHTML = variant.code;
+        if (codeTitle) codeTitle.textContent = variant.title;
+    }
+
+    showFlavorBadge() {
+        const badge = document.getElementById('flavor-badge');
+        if (!badge) return;
+        const labels = {
+            'm1': '📱 Mobile Focus',
+            'a2': '🧠 AI Focus',
+            'f3': '🔧 Fullstack Focus',
+            'u4': '🎮 Game Dev Focus',
+            'n5': '⚙️ .NET Focus'
+        };
+        if (labels[this.flavor]) {
+            badge.textContent = labels[this.flavor];
+            badge.style.display = 'block';
+        }
+    }
+}
+
+// ========================================
+// Typing Text Config per Flavor
+// ========================================
+const typingTexts = {
+    default: [
+        'Flutter Developer',
+        'AI Engineer',
+        'Cross-Platform Expert',
+        'RAG Architect',
+        'Technical Director',
+        'Problem Solver'
+    ],
+    m1: [
+        'Flutter Developer',
+        'Cross-Platform Expert',
+        'Mobile Architect',
+        'Dart Specialist',
+        'UI/UX Engineer',
+        'Performance Optimizer'
+    ],
+    a2: [
+        'AI Team Leader',
+        'RAG Engineer',
+        'ML Enthusiast',
+        'LLM Integrator',
+        'Technical Director',
+        'Problem Solver'
+    ],
+    f3: [
+        'Fullstack Developer',
+        'Flutter & Go Engineer',
+        'API Architect',
+        'React Developer',
+        'Cross-Platform Builder',
+        'Technical Lead'
+    ],
+    u4: [
+        'Unity Developer',
+        'Game Designer',
+        'C# Specialist',
+        '3D Artist',
+        'Technical Director',
+        'Creative Engineer'
+    ],
+    n5: [
+        '.NET Developer',
+        'C# Architect',
+        'WPF Specialist',
+        'Backend Engineer',
+        'Desktop App Developer',
+        'Technical Lead'
+    ]
+};
 
 // Section Glow Effect on Scroll
 function initSectionGlow() {
@@ -26,10 +221,7 @@ function initSectionGlow() {
     const glowObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                // Add glow effect
                 entry.target.classList.add('section-glow');
-
-                // Remove glow after animation completes
                 setTimeout(() => {
                     entry.target.classList.remove('section-glow');
                 }, 1500);
@@ -140,18 +332,11 @@ function initNeuralBackground() {
 }
 
 // Typing Effect
-function initTypingEffect() {
+function initTypingEffect(flavor = 'default') {
     const typingElement = document.getElementById('typing-text');
     if (!typingElement) return;
 
-    const texts = [
-        'AI Team Leader',
-        'RAG Engineer',
-        'ML Enthusiast',
-        'Flutter Developer',
-        'Technical Director',
-        'Problem Solver'
-    ];
+    const texts = typingTexts[flavor] || typingTexts.default;
 
     let textIndex = 0;
     let charIndex = 0;
@@ -192,7 +377,6 @@ function initNavigation() {
     const navToggle = document.getElementById('nav-toggle');
     const navLinks = document.querySelector('.nav-links');
 
-    // Scroll effect
     let lastScrollY = window.scrollY;
 
     window.addEventListener('scroll', () => {
@@ -201,17 +385,14 @@ function initNavigation() {
         } else {
             nav.classList.remove('scrolled');
         }
-
         lastScrollY = window.scrollY;
     });
 
-    // Mobile toggle
     if (navToggle) {
         navToggle.addEventListener('click', () => {
             navToggle.classList.toggle('active');
             if (navLinks) {
                 navLinks.classList.toggle('active');
-                // Prevent body scroll when menu is open
                 if (navLinks.classList.contains('active')) {
                     document.body.style.overflow = 'hidden';
                 } else {
@@ -221,12 +402,10 @@ function initNavigation() {
         });
     }
 
-    // Active link highlighting
     const sections = document.querySelectorAll('section[id]');
 
     function highlightNavLink() {
         const scrollY = window.scrollY;
-
         sections.forEach(section => {
             const sectionTop = section.offsetTop - 100;
             const sectionHeight = section.offsetHeight;
@@ -257,21 +436,17 @@ function initScrollAnimations() {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('animate-in');
-
-                // Handle staggered animations
                 const delay = entry.target.dataset.aosDelay || 0;
                 entry.target.style.transitionDelay = `${delay}ms`;
             }
         });
     }, observerOptions);
 
-    // Observe elements with data-aos attribute
     document.querySelectorAll('[data-aos]').forEach(el => {
         el.classList.add('aos-init');
         observer.observe(el);
     });
 
-    // Add CSS for aos animations
     const style = document.createElement('style');
     style.textContent = `
         .aos-init {
@@ -307,9 +482,7 @@ function initScrollAnimations() {
 // Counter Animation
 function initCounterAnimation() {
     const counters = document.querySelectorAll('.stat-number');
-    const observerOptions = {
-        threshold: 0.5
-    };
+    const observerOptions = { threshold: 0.5 };
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -333,8 +506,6 @@ function animateCounter(element, target) {
     function update(currentTime) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
-
-        // Easing function
         const easeOutQuart = 1 - Math.pow(1 - progress, 4);
         const current = Math.floor(start + (target - start) * easeOutQuart);
 
@@ -366,12 +537,10 @@ function initSmoothScroll() {
                     behavior: 'smooth'
                 });
 
-                // Close mobile menu if open
                 const navLinks = document.querySelector('.nav-links');
                 const navToggle = document.getElementById('nav-toggle');
                 if (navLinks) navLinks.classList.remove('active');
                 if (navToggle) navToggle.classList.remove('active');
-                // Restore body scroll
                 document.body.style.overflow = '';
             }
         });
@@ -393,11 +562,67 @@ function initParallax() {
     });
 }
 
-// Initialize parallax
+// Download Buttons
+function initDownloadButtons() {
+    var toggle = document.getElementById('download-toggle');
+    var dropdown = document.getElementById('download-dropdown');
+    var themedBtn = document.getElementById('download-themed');
+    var atsBtn = document.getElementById('download-ats');
+
+    if (!toggle || !dropdown) {
+        console.warn('Download buttons not found');
+        return;
+    }
+
+    toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target) && e.target !== toggle) {
+            dropdown.classList.remove('active');
+        }
+    });
+
+    if (themedBtn) {
+        themedBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropdown.classList.remove('active');
+            console.log('Generating themed PDF...');
+            try {
+                var gen = new CVGenerator();
+                gen.generateThemedPDF();
+            } catch (err) {
+                console.error('Themed PDF error:', err);
+            }
+        });
+    }
+
+    if (atsBtn) {
+        atsBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropdown.classList.remove('active');
+            console.log('Generating ATS PDF...');
+            try {
+                var gen = new CVGenerator();
+                gen.generateATSPDF();
+            } catch (err) {
+                console.error('ATS PDF error:', err);
+            }
+        });
+    }
+
+    console.log('Download buttons initialized');
+}
+
 initParallax();
 
 // Add hover effects to cards
-document.querySelectorAll('.skill-category, .project-card, .achievement-card').forEach(card => {
+document.querySelectorAll('.skill-category, .project-card:not(.featured-full), .achievement-card').forEach(card => {
     card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -421,9 +646,9 @@ document.querySelectorAll('.skill-category, .project-card, .achievement-card').f
 console.log(`
 %c╔════════════════════════════════════════╗
 ║     👋 Hello! I'm Amr Almasri          ║
-║     AI Team Leader & Developer         ║
+║     Flutter & AI Engineer              ║
 ║                                        ║
-║     Looking for a RAG AI Engineer?     ║
+║     Looking for a developer?           ║
 ║     Let's connect!                     ║
 ║                                        ║
 ║     📧 ammspagpersonal@gmail.com       ║
