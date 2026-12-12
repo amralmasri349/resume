@@ -237,7 +237,8 @@ function initSectionGlow() {
     });
 }
 
-// Night-sky background behind the whole page: static stars, redrawn only when the width changes
+// Night-sky backdrop behind the whole page (fixed): deep blue gradient, soft glows, stars.
+// Redrawn only when the width changes, so scrolling costs nothing.
 function initNeuralBackground() {
     const canvas = document.getElementById('neural-canvas');
     if (canvas) {
@@ -252,12 +253,27 @@ function initNeuralBackground() {
             canvas.width = w * dpr;
             canvas.height = h * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, w, h);
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#0e1a40');
+            sky.addColorStop(0.55, '#0b1534');
+            sky.addColorStop(1, '#0a122d');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+            const glow = (x, y, r, color) => {
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, color);
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+            };
+            glow(w * 0.85, h * -0.05, Math.max(w, h) * 0.7, 'rgba(88,116,240,0.22)');
+            glow(w * 0.05, h * 0.35, Math.max(w, h) * 0.5, 'rgba(103,232,249,0.07)');
+            glow(w * 0.5, h * 1.1, Math.max(w, h) * 0.6, 'rgba(232,197,138,0.08)');
             let seed = 11;
             const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-            const count = Math.round((w * h) / 9000);
+            const count = Math.round((w * h) / 7000);
             for (let i = 0; i < count; i++) {
-                const a = rand() * 0.45 + 0.06;
+                const a = rand() * 0.5 + 0.08;
                 ctx.fillStyle = rand() < 0.15 ? `rgba(232,197,138,${a})` : `rgba(244,239,230,${a})`;
                 ctx.beginPath();
                 ctx.arc(rand() * w, rand() * h, rand() * 0.9 + 0.2, 0, Math.PI * 2);
@@ -270,7 +286,8 @@ function initNeuralBackground() {
     initHeroScene();
 }
 
-// Hero scene: a drone swarm over desert dunes at night, moving between formations
+// Hero scene: a large 3D drone swarm that turns in space and flies between
+// formations (sphere, ring, double helix, flowing grid) above desert dunes.
 function initHeroScene() {
     const canvas = document.getElementById('hero-scene');
     const hero = document.querySelector('.hero');
@@ -278,47 +295,47 @@ function initHeroScene() {
 
     const ctx = canvas.getContext('2d');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W = 0, H = 0, scale = 1, linkDist = 100;
-    let stars = [], drones = [], formations = [];
-    let current = 0, lastSwitch = 0, visible = true, rafId = 0, lastW = 0;
+    let W = 0, H = 0, cx = 0, cy = 0, R = 0, N = 0;
+    let shapes = [], parts = [], stars = [];
+    let current = 0, lastSwitch = 0, visible = true, rafId = 0, lastT = 0, lastW = 0;
     const pointer = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5 };
+    const SWITCH_MS = 6500;
+    const LINK = 0.36;
 
-    // Soft glow sprite, drawn once
-    const glow = document.createElement('canvas');
-    glow.width = glow.height = 64;
-    const g = glow.getContext('2d');
-    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(190,248,255,0.95)');
-    grad.addColorStop(0.22, 'rgba(103,232,249,0.4)');
-    grad.addColorStop(1, 'rgba(103,232,249,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 64);
-
-    const lattice = (n, cx, cy, s) => {
-        const cols = Math.ceil(Math.sqrt(n * 1.8));
-        const rows = Math.ceil(n / cols);
-        const pts = [];
-        for (let i = 0; i < n; i++) {
-            const r = Math.floor(i / cols), c = i % cols;
-            const x = (c - (cols - 1) / 2 + (r % 2 ? 0.5 : 0)) * (2.2 * s / cols);
-            const y = (r - (rows - 1) / 2) * (1.2 * s / rows);
-            pts.push({ x: cx + x, y: cy + y });
-        }
-        return pts;
+    const sprite = (inner, mid) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 64;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, inner);
+        gr.addColorStop(0.18, mid);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 64, 64);
+        return c;
     };
-    const ring = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        return { x: cx + Math.cos(a) * s * 0.95, y: cy + Math.sin(a) * s * 0.62 };
+    const cyanGlow = sprite('rgba(215,251,255,1)', 'rgba(103,232,249,0.5)');
+    const goldGlow = sprite('rgba(255,242,214,1)', 'rgba(232,197,138,0.55)');
+
+    // Formations in unit space
+    const sphere = n => Array.from({ length: n }, (_, i) => {
+        const y = 1 - ((i + 0.5) / n) * 2, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+        return [Math.cos(a) * r, y, Math.sin(a) * r];
     });
-    const chevron = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
-        const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-        const step = (2 * s) / n;
-        return { x: cx + Math.abs(k) * -step * 1.15 + s * 0.45, y: cy + k * step * 0.95 };
+    const torus = n => Array.from({ length: n }, (_, i) => {
+        const u = (i / n) * Math.PI * 2, v = ((i * 0.618034) % 1) * Math.PI * 2;
+        const big = 0.8, small = 0.28;
+        return [(big + small * Math.cos(v)) * Math.cos(u), small * Math.sin(v), (big + small * Math.cos(v)) * Math.sin(u)];
     });
-    const wave = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
-        const u = i / (n - 1);
-        return { x: cx + (u - 0.5) * s * 2.2, y: cy + Math.sin(u * Math.PI * 2) * s * 0.28 + (i % 2 ? s * 0.12 : 0) };
+    const helix = n => Array.from({ length: n }, (_, i) => {
+        const strand = i % 2, k = Math.floor(i / 2) / (n / 2);
+        const a = k * Math.PI * 4 + strand * Math.PI;
+        return [Math.cos(a) * 0.55, k * 2.2 - 1.1, Math.sin(a) * 0.55];
     });
+    const grid = n => {
+        const side = Math.ceil(Math.sqrt(n));
+        return Array.from({ length: n }, (_, i) => [((i % side) / (side - 1)) * 2.5 - 1.25, 0, (Math.floor(i / side) / (side - 1)) * 2.5 - 1.25]);
+    };
 
     function layout() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -328,102 +345,147 @@ function initHeroScene() {
         canvas.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const mobile = W < 769;
-        const n = mobile ? 18 : 30;
-        const cx = mobile ? W * 0.5 : W * 0.76;
-        const cy = mobile ? H * 0.16 : H * 0.29;
-        scale = mobile ? Math.min(W * 0.36, H * 0.12) : Math.min(W * 0.14, H * 0.19);
-        linkDist = scale * (mobile ? 0.75 : 0.55);
-        formations = [lattice(n, cx, cy, scale), ring(n, cx, cy, scale), chevron(n, cx, cy, scale), wave(n, cx, cy, scale)];
-        if (drones.length !== n) {
-            drones = formations[0].map(p => ({
-                x: p.x + (Math.random() - 0.5) * scale * 3,
-                y: p.y + (Math.random() - 0.5) * scale * 1.5,
-                ph: Math.random() * Math.PI * 2
+        const vh = window.innerHeight;
+        if (W < 1025) {
+            // Stacked layout: the swarm floats above the name
+            N = W < 769 ? 90 : 120;
+            cx = W * 0.5;
+            cy = vh * 0.22;
+            R = Math.min(W * 0.3, vh * 0.14);
+        } else {
+            N = 150;
+            cx = W * 0.73;
+            cy = Math.min(vh, H) * 0.44;
+            R = Math.min(W * 0.21, vh * 0.33);
+        }
+        shapes = [sphere(N), torus(N), helix(N), grid(N)];
+        if (parts.length !== N) {
+            parts = shapes[0].map((p, i) => ({
+                x: p[0] * 2.4, y: p[1] * 2.4, z: p[2] * 2.4,
+                gold: i % 7 === 0, ph: Math.random() * Math.PI * 2
             }));
         }
         stars = [];
-        const count = Math.round((W * H) / 5200);
+        const count = Math.round((W * H) / 6000);
         for (let i = 0; i < count; i++) {
-            stars.push({ x: Math.random() * W, y: Math.random() * H * 0.72, r: Math.random() * 1 + 0.2, a: Math.random() * 0.6 + 0.1, tw: Math.random() * Math.PI * 2 });
+            stars.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: Math.random() * 1.1 + 0.2, a: Math.random() * 0.6 + 0.1, tw: Math.random() * Math.PI * 2 });
         }
     }
 
     function drawSky(t) {
         for (const s of stars) {
-            const a = s.a * (0.65 + 0.35 * Math.sin(t * 1.3 + s.tw));
+            const a = s.a * (0.6 + 0.4 * Math.sin(t * 1.2 + s.tw));
             ctx.fillStyle = `rgba(244,239,230,${a.toFixed(3)})`;
             ctx.fillRect(s.x, s.y, s.r, s.r);
         }
-        // Low warm glow on the horizon, like the last light behind the dunes
-        const hx = W * (W < 769 ? 0.5 : 0.74), hy = H * 0.86;
-        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(W, H) * 0.55);
-        hg.addColorStop(0, 'rgba(232,197,138,0.30)');
-        hg.addColorStop(0.35, 'rgba(201,151,79,0.10)');
-        hg.addColorStop(1, 'rgba(201,151,79,0)');
-        ctx.fillStyle = hg;
+        // Halo behind the swarm and a warm glow on the horizon
+        const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9);
+        halo.addColorStop(0, 'rgba(88,116,240,0.20)');
+        halo.addColorStop(0.5, 'rgba(103,232,249,0.06)');
+        halo.addColorStop(1, 'rgba(103,232,249,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+        const hx = W < 769 ? W * 0.5 : W * 0.72, hy = H * 0.9;
+        const warm = ctx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(W, H) * 0.55);
+        warm.addColorStop(0, 'rgba(232,197,138,0.30)');
+        warm.addColorStop(0.35, 'rgba(201,151,79,0.10)');
+        warm.addColorStop(1, 'rgba(201,151,79,0)');
+        ctx.fillStyle = warm;
         ctx.fillRect(0, 0, W, H);
     }
 
+    const projected = [];
     function drawSwarm(t, step) {
-        const target = formations[current];
-        const ox = (pointer.sx - 0.5) * 24, oy = (pointer.sy - 0.5) * 14;
-        const k = 1 - Math.pow(1 - 0.035, step);
-        for (let i = 0; i < drones.length; i++) {
-            const d = drones[i], p = target[i];
-            const tx = p.x + ox + Math.sin(t * 0.9 + d.ph) * 4;
-            const ty = p.y + oy + Math.cos(t * 0.7 + d.ph) * 3;
-            d.x += (tx - d.x) * k;
-            d.y += (ty - d.y) * k;
+        const target = shapes[current];
+        const k = 1 - Math.pow(1 - 0.03, step);
+        const isGrid = current === 3;
+        for (let i = 0; i < N; i++) {
+            const p = parts[i], q = target[i];
+            let ty = q[1];
+            if (isGrid) ty = Math.sin(q[0] * 2.4 + t * 1.3) * 0.2 + Math.cos(q[2] * 2.1 + t) * 0.14;
+            const wob = 0.012;
+            p.x += (q[0] + Math.sin(t * 0.8 + p.ph) * wob - p.x) * k;
+            p.y += (ty + Math.cos(t * 0.7 + p.ph) * wob - p.y) * k;
+            p.z += (q[2] - p.z) * k;
         }
+
+        const ay = t * 0.16 + (pointer.sx - 0.5) * 0.8;
+        const ax = -0.42 + (pointer.sy - 0.5) * 0.3;
+        const cyA = Math.cos(ay), syA = Math.sin(ay), cxA = Math.cos(ax), sxA = Math.sin(ax);
+        const D = 3.4;
+        for (let i = 0; i < N; i++) {
+            const p = parts[i];
+            const x1 = p.x * cyA + p.z * syA;
+            const z1 = -p.x * syA + p.z * cyA;
+            const y2 = p.y * cxA - z1 * sxA;
+            const z2 = p.y * sxA + z1 * cxA;
+            const s = D / (D + z2);
+            const pr = projected[i] || (projected[i] = {});
+            pr.x = cx + x1 * R * s;
+            pr.y = cy + y2 * R * s;
+            pr.s = s;
+            pr.z = z2;
+            pr.gold = p.gold;
+            pr.wx = p.x; pr.wy = p.y; pr.wz = p.z;
+        }
+
+        // Links between neighbours, fading with distance and depth
         ctx.lineWidth = 1;
-        const max2 = linkDist * linkDist;
-        for (let i = 0; i < drones.length; i++) {
-            for (let j = i + 1; j < drones.length; j++) {
-                const dx = drones[i].x - drones[j].x, dy = drones[i].y - drones[j].y;
-                const d2 = dx * dx + dy * dy;
-                if (d2 < max2) {
-                    const a = (1 - Math.sqrt(d2) / linkDist) * 0.38;
-                    ctx.strokeStyle = `rgba(103,232,249,${a.toFixed(3)})`;
+        const L2 = LINK * LINK;
+        for (let i = 0; i < N; i++) {
+            const a = projected[i];
+            for (let j = i + 1; j < N; j++) {
+                const b = projected[j];
+                const dx = a.wx - b.wx, dy = a.wy - b.wy, dz = a.wz - b.wz;
+                const d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < L2) {
+                    const depth = Math.min(a.s, b.s);
+                    const alpha = (1 - Math.sqrt(d2) / LINK) * 0.32 * (depth - 0.55) * 2;
+                    if (alpha <= 0.01) continue;
+                    ctx.strokeStyle = `rgba(120,220,255,${alpha.toFixed(3)})`;
                     ctx.beginPath();
-                    ctx.moveTo(drones[i].x, drones[i].y);
-                    ctx.lineTo(drones[j].x, drones[j].y);
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
                     ctx.stroke();
                 }
             }
         }
+
+        // Drones, far to near
+        const order = projected.slice(0, N).sort((a, b) => b.z - a.z);
         ctx.globalCompositeOperation = 'lighter';
-        for (const d of drones) ctx.drawImage(glow, d.x - 15, d.y - 15, 30, 30);
+        for (const p of order) {
+            const near = Math.max(0, Math.min(1, (p.s - 0.75) / 0.55));
+            const size = 10 + near * 26;
+            ctx.globalAlpha = 0.35 + near * 0.65;
+            ctx.drawImage(p.gold ? goldGlow : cyanGlow, p.x - size / 2, p.y - size / 2, size, size);
+        }
+        ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        for (const d of drones) {
-            ctx.fillStyle = '#effdff';
+        for (const p of order) {
+            const near = Math.max(0, Math.min(1, (p.s - 0.75) / 0.55));
+            ctx.fillStyle = p.gold ? `rgba(255,236,200,${0.5 + near * 0.5})` : `rgba(236,253,255,${0.45 + near * 0.55})`;
             ctx.beginPath();
-            ctx.arc(d.x, d.y, 1.7, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, 0.9 + near * 1.9, 0, Math.PI * 2);
             ctx.fill();
-            if (Math.sin(t * 2.4 + d.ph * 3) > 0.93) {
-                ctx.fillStyle = 'rgba(232,197,138,0.95)';
-                ctx.beginPath();
-                ctx.arc(d.x + 4, d.y + 1, 1.2, 0, Math.PI * 2);
-                ctx.fill();
-            }
         }
     }
 
     function drawDunes(t) {
         const mobile = W < 769;
         const layers = [
-            { base: 0.81, amp: 0.045, f: 1.6, sp: 0.010, top: '#1d2944', bottom: '#0d1527', rim: 0.30 },
-            { base: 0.875, amp: 0.04, f: 2.3, sp: 0.016, top: '#131d33', bottom: '#090e1b', rim: 0.22 },
-            { base: 0.94, amp: 0.035, f: 3.1, sp: 0.024, top: '#0b1120', bottom: '#05070d', rim: 0.15 }
+            { base: 0.82, amp: 0.045, f: 1.6, sp: 0.010, top: '#1f2d55', bottom: '#121c3d', rim: 0.34 },
+            { base: 0.885, amp: 0.04, f: 2.3, sp: 0.016, top: '#16224a', bottom: '#0e1736', rim: 0.24 },
+            { base: 0.945, amp: 0.035, f: 3.1, sp: 0.024, top: '#101a3c', bottom: '#0b1431', rim: 0.16 }
         ];
-        layers.forEach((L, idx) => {
-            const base = H * (mobile ? L.base + 0.03 : L.base);
-            const amp = H * L.amp;
+        layers.forEach((Ly, idx) => {
+            const base = H * (mobile ? Math.min(Ly.base + 0.02, 0.97) : Ly.base);
+            const amp = Math.min(H * Ly.amp, 60);
             const yAt = x => {
                 const u = x / W;
                 return base
-                    - Math.sin(u * Math.PI * L.f + t * L.sp + idx * 1.7) * amp
-                    - Math.sin(u * Math.PI * L.f * 2.7 + t * L.sp * 1.6 + idx) * amp * 0.35;
+                    - Math.sin(u * Math.PI * Ly.f + t * Ly.sp + idx * 1.7) * amp
+                    - Math.sin(u * Math.PI * Ly.f * 2.7 + t * Ly.sp * 1.6 + idx) * amp * 0.35;
             };
             ctx.beginPath();
             ctx.moveTo(0, H);
@@ -431,8 +493,8 @@ function initHeroScene() {
             ctx.lineTo(W, H);
             ctx.closePath();
             const fill = ctx.createLinearGradient(0, base - amp * 1.4, 0, H);
-            fill.addColorStop(0, L.top);
-            fill.addColorStop(1, L.bottom);
+            fill.addColorStop(0, Ly.top);
+            fill.addColorStop(1, Ly.bottom);
             ctx.fillStyle = fill;
             ctx.fill();
             ctx.beginPath();
@@ -440,25 +502,24 @@ function initHeroScene() {
                 const y = yAt(x);
                 if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = `rgba(232,197,138,${L.rim})`;
+            ctx.strokeStyle = `rgba(232,197,138,${Ly.rim})`;
             ctx.lineWidth = 1;
             ctx.stroke();
         });
     }
 
-    let lastT = 0;
     function frame(now) {
         rafId = 0;
         const t = now / 1000;
         const step = lastT ? Math.min((now - lastT) / 16.67, 4) : 1;
         lastT = now;
         if (!lastSwitch) lastSwitch = now;
-        if (now - lastSwitch > 5200) {
-            current = (current + 1) % formations.length;
+        if (now - lastSwitch > SWITCH_MS) {
+            current = (current + 1) % shapes.length;
             lastSwitch = now;
         }
-        pointer.sx += (pointer.x - pointer.sx) * 0.05;
-        pointer.sy += (pointer.y - pointer.sy) * 0.05;
+        pointer.sx += (pointer.x - pointer.sx) * 0.04;
+        pointer.sy += (pointer.y - pointer.sy) * 0.04;
         ctx.clearRect(0, 0, W, H);
         drawSky(t);
         drawSwarm(t, step);
@@ -475,11 +536,12 @@ function initHeroScene() {
 
     layout();
     if (reduceMotion) {
-        drones.forEach((d, i) => { d.x = formations[0][i].x; d.y = formations[0][i].y; });
+        parts.forEach((p, i) => { [p.x, p.y, p.z] = shapes[0][i]; });
         frame(0);
     } else {
         start();
     }
+    lastW = hero.clientWidth;
 
     window.addEventListener('resize', () => {
         if (hero.clientWidth === lastW && Math.abs(hero.clientHeight - H) < 120) return;
@@ -487,7 +549,6 @@ function initHeroScene() {
         layout();
         if (reduceMotion) frame(0);
     });
-    lastW = hero.clientWidth;
 
     hero.addEventListener('pointermove', e => {
         const r = hero.getBoundingClientRect();

@@ -5,9 +5,9 @@
    cool signal-cyan used only for live things (swarm, code, status).
    ========================================================= */
 :root {
-    --ink: #05070d;
-    --night: #0b1120;
-    --night-2: #111a2d;
+    --ink: #0a1230;
+    --night: #101a38;
+    --night-2: #16224a;
     --pearl: #f4efe6;
     --mist: #9aa3b5;
     --dune: #e8c58a;
@@ -29,9 +29,9 @@
     --text-muted: var(--mist);
     --white: var(--pearl);
     --border: var(--hairline-soft);
-    --glass: rgba(5, 7, 13, 0.72);
-    --glass-light: rgba(17, 26, 45, 0.55);
-    --surface: linear-gradient(180deg, rgba(21, 30, 51, 0.66), rgba(11, 17, 32, 0.66));
+    --glass: rgba(10, 18, 46, 0.72);
+    --glass-light: rgba(24, 36, 72, 0.55);
+    --surface: linear-gradient(180deg, rgba(32, 47, 90, 0.58), rgba(18, 28, 60, 0.58));
     --line: var(--hairline-soft);
     --line-strong: var(--hairline);
     --shadow-glow: 0 0 60px rgba(232, 197, 138, 0.1);
@@ -45,9 +45,7 @@ html {
 
 body {
     background:
-        radial-gradient(1100px 620px at 85% -8%, rgba(103, 232, 249, 0.06), transparent 60%),
-        radial-gradient(900px 520px at 5% 0%, rgba(232, 197, 138, 0.07), transparent 60%),
-        var(--ink);
+        linear-gradient(180deg, #0e1a40, #0a122d);
     color: var(--text);
 }
 
@@ -84,7 +82,7 @@ body::after {
 }
 
 .nav.scrolled {
-    background: rgba(5, 7, 13, 0.72);
+    background: rgba(10, 18, 46, 0.72);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     border-bottom: 1px solid var(--hairline-soft);
@@ -136,7 +134,7 @@ body::after {
 }
 
 .nav-links.active {
-    background: rgba(5, 7, 13, 0.97);
+    background: rgba(10, 18, 46, 0.97);
 }
 
 .nav-links.active a {
@@ -174,8 +172,8 @@ body::after {
     z-index: -1;
     pointer-events: none;
     background:
-        linear-gradient(90deg, rgba(5, 7, 13, 0.82) 0%, rgba(5, 7, 13, 0.45) 42%, rgba(5, 7, 13, 0) 68%),
-        linear-gradient(0deg, rgba(5, 7, 13, 0.35) 0%, rgba(5, 7, 13, 0) 35%);
+        linear-gradient(90deg, rgba(10, 18, 46, 0.82) 0%, rgba(10, 18, 46, 0.45) 42%, rgba(10, 18, 46, 0) 68%),
+        linear-gradient(0deg, rgba(10, 18, 46, 0.35) 0%, rgba(10, 18, 46, 0) 35%);
 }
 
 .hero-container {
@@ -190,7 +188,7 @@ body::after {
 }
 
 .hero-badge {
-    background: rgba(5, 7, 13, 0.4);
+    background: rgba(10, 18, 46, 0.4);
     border: 1px solid var(--hairline-soft);
     color: var(--mist);
     font-size: 0.85rem;
@@ -583,7 +581,7 @@ body::after {
 /* Projects */
 .project-category,
 .project-badge {
-    background: rgba(5, 7, 13, 0.55);
+    background: rgba(10, 18, 46, 0.55);
     border: 1px solid var(--hairline-soft);
     color: var(--accent-light);
     backdrop-filter: blur(8px);
@@ -668,7 +666,7 @@ body::after {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(5, 7, 13, 0) 45%, rgba(5, 7, 13, 0.75) 100%);
+    background: linear-gradient(180deg, rgba(10, 18, 46, 0) 45%, rgba(10, 18, 46, 0.75) 100%);
 }
 
 .film-play {
@@ -681,7 +679,7 @@ body::after {
     transform: translate(-50%, -50%);
     border-radius: 50%;
     border: 1px solid rgba(244, 239, 230, 0.55);
-    background: rgba(5, 7, 13, 0.35);
+    background: rgba(10, 18, 46, 0.35);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     display: grid;
@@ -762,7 +760,7 @@ body::after {
 
     .hero::after {
         background:
-            linear-gradient(0deg, rgba(5, 7, 13, 0.92) 0%, rgba(5, 7, 13, 0.75) 45%, rgba(5, 7, 13, 0.1) 75%);
+            linear-gradient(0deg, rgba(10, 18, 46, 0.92) 0%, rgba(10, 18, 46, 0.75) 45%, rgba(10, 18, 46, 0.1) 75%);
     }
 
     .section-header {
@@ -772,8 +770,8 @@ body::after {
 
 @media (max-width: 768px) {
     .hero {
-        padding: 34vh 0 40px;
-        padding: 34svh 0 40px;
+        padding: 38vh 0 40px;
+        padding: 38svh 0 40px;
     }
 
     .hero-badge {
@@ -852,7 +850,7 @@ body::after {
     border-right: 1px solid var(--hairline-soft);
     background:
         radial-gradient(240px 220px at 50% 168px, rgba(232, 197, 138, 0.16), transparent 70%),
-        linear-gradient(180deg, #0d1527, #080c17);
+        linear-gradient(180deg, #1a2750, #111b3d);
 }
 
 .featured-icon-display {
@@ -910,7 +908,7 @@ body::after {
         border-bottom: 1px solid var(--hairline-soft);
         background:
             radial-gradient(220px 160px at 50% 55%, rgba(232, 197, 138, 0.16), transparent 70%),
-            linear-gradient(180deg, #0d1527, #080c17);
+            linear-gradient(180deg, #1a2750, #111b3d);
     }
 
     .featured-icon-display,
@@ -921,5 +919,45 @@ body::after {
 
     .featured-logo-wrapper {
         border-radius: 28px;
+    }
+}
+
+/* GPA badge: gold text on a tinted chip, readable on the dark card */
+.education-badge {
+    background: rgba(232, 197, 138, 0.14);
+    border: 1px solid rgba(232, 197, 138, 0.5);
+    color: #f8e6c2;
+    letter-spacing: 0.01em;
+}
+
+/* Education cards line up with the left-aligned heading */
+.education-grid {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Hero melts into the page instead of ending on a hard edge */
+#hero-scene,
+.hero::after {
+    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+}
+
+@media (max-width: 1024px) {
+    .hero {
+        padding-top: 40vh;
+        padding-top: 40svh;
+    }
+
+    .about-image {
+        margin: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        padding-top: 38vh;
+        padding-top: 38svh;
     }
 }
