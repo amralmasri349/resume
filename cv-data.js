@@ -111,8 +111,18 @@ const CV_DATA = {
         },
         {
             name: 'AI ISLAND MVP',
-            description: 'Award-winning AI platform recognized by UNDP. Personally engineered 70% of core features including RAG-based search, conversational AI, and knowledge base management.',
+            description: 'AI platform MVP. Personally engineered 70% of core features including RAG-based search, conversational AI, and knowledge base management.',
             tags: ['Python', 'RAG', 'LLM', 'NLP', 'REST API'],
+        },
+        {
+            name: 'Shefaa (Lamsat Shifa) — Medical App',
+            description: 'Medical platform that helps doctors organize their appointments and gives patients consultations and charitable care services. Won project funding from UNDP (2024). Published on Google Play.',
+            tags: ['Flutter', 'Healthcare', 'Appointments', 'UNDP'],
+        },
+        {
+            name: 'NASAQ — SAIF 2026 (co-created with Mahnour Taher)',
+            description: 'Safety-verified AI orchestration of drone swarms by Arabic natural-language command for Civil Defense. Qualified for SAIF 2026 in Riyadh among 1,200 teams from 55 nationalities. In simulation, blocked 1,042 of 1,042 unsafe plans.',
+            tags: ['LLM', 'Multi-Agent', 'AI Safety', 'Arabic NLP', 'Simulation'],
         },
         {
             name: 'GPS Asset Management System',
