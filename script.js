@@ -162,6 +162,7 @@ const typingTexts = {
     default: [
         'Flutter Developer',
         'AI Engineer',
+        'AI Filmmaker',
         'Cross-Platform Expert',
         'RAG Architect',
         'Technical Director',

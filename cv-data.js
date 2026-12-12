@@ -101,7 +101,7 @@ const CV_DATA = {
     projects: [
         {
             name: 'SVU Virtual Classroom — Flutter Application',
-            description: 'Independently reverse-engineered a university\'s desktop Java conferencing system and rebuilt it as a modern cross-platform Flutter app. Published on Google Play and App Store with 5K+ active users and 4.7★ rating.',
+            description: 'Independently reverse-engineered a university\'s desktop Java conferencing system and rebuilt it as a modern cross-platform Flutter app. Published on Google Play and App Store with 20,000+ downloads and 340+ Play Store reviews.',
             tags: ['Flutter', 'Dart', 'Isolates', 'FFI', 'SoLoud Audio', 'Dio', 'SOAP/XML', 'Provider', 'Clean Architecture', 'go_router'],
             highlights: ['Isolate Rendering', 'Dual-Controller Architecture', 'Full Bilingual Support', 'Premium Dashboard', 'Offline Optimization', 'Enterprise Auth'],
             links: {
