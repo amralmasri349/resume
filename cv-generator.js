@@ -43,7 +43,6 @@ class CVGenerator {
                 </p>
                 <div style="display:flex; gap:16px; font-size:10px; color:#94a3b8; flex-wrap:wrap;">
                     <span>📧 ${d.contact.email}</span>
-                    <span>📱 ${d.contact.phone}</span>
                     <span>📍 ${d.contact.location}</span>
                 </div>
             </div>
@@ -186,7 +185,7 @@ class CVGenerator {
                 </h1>
                 <p style="font-size:12px; color:#333; margin:0 0 4px;">${f.title}</p>
                 <p style="font-size:10px; color:#555; margin:0;">
-                    ${d.contact.email} | ${d.contact.phone} | ${d.contact.location}
+                    ${d.contact.email} | ${d.contact.location}
                 </p>
             </div>
             <hr style="border:none; border-top:1px solid #ccc; margin:0 0 10px;">

@@ -6,7 +6,6 @@ const CV_DATA = {
     name: 'Amr Almasri',
     contact: {
         email: 'ammspagpersonal@gmail.com',
-        phone: '',
         location: 'Damascus, Syria',
     },
 
