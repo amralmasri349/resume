@@ -2720,6 +2720,357 @@ body {
     }
 }
 
+/* ========================================
+   Refinement layer: type, calmer surfaces, responsive fixes
+   (kept in one block so it can be reviewed or reverted as a unit)
+   ======================================== */
+:root {
+    --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --surface: rgba(22, 32, 54, 0.72);
+    --line: rgba(148, 163, 184, 0.14);
+    --line-strong: rgba(148, 163, 184, 0.3);
+}
+
+body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* Type: one characterful display face for headings, Inter for reading */
+.hero-title,
+.section-title,
+.nav-logo,
+.footer-logo,
+.stat-number,
+.education-year,
+.skill-category h3,
+.timeline-title,
+.project-content h3,
+.featured-full-content h3,
+.video-info h3,
+.cta-card h3 {
+    font-family: var(--font-display);
+}
+
+.hero-title {
+    font-size: clamp(2.25rem, 1.3rem + 3.8vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+}
+
+.section-title {
+    font-size: clamp(1.85rem, 1.2rem + 2.4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+}
+
+/* The name in the hero is the one gradient moment; section titles stay solid */
+.section-title .gradient-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--white);
+}
+
+.section-tag {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent-light);
+    margin-bottom: 10px;
+}
+
+.section-header {
+    margin-bottom: 52px;
+}
+
+.about-text,
+.timeline-list li,
+.video-info p {
+    max-width: 68ch;
+}
+
+/* Calmer motion: keep the thin line reveal, drop the page-wide glow filter */
+.section,
+.section.section-glow {
+    filter: none;
+    transition: none;
+}
+
+.section.section-glow .section-header {
+    animation: none;
+}
+
+.section::before {
+    height: 1px;
+    box-shadow: none;
+    opacity: 0.8;
+}
+
+.floating-icons {
+    display: none;
+}
+
+/* Surfaces: one quiet card style, hover lift only where the card is a link */
+.skill-category,
+.timeline-content,
+.project-card,
+.achievement-card,
+.education-card,
+.contact-item,
+.highlight-item,
+.certifications-list,
+.testimonial-card,
+.video-showcase {
+    background: var(--surface);
+    border-color: var(--line);
+}
+
+.skill-category:hover,
+.achievement-card:hover,
+.education-card:hover,
+.highlight-item:hover,
+.testimonial-card:hover,
+.timeline-content:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--line-strong);
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+}
+
+.btn-download {
+    border-radius: 50px;
+}
+
+.hero-cta {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero-cta .btn {
+    padding: 14px 24px;
+}
+
+.btn,
+.btn-download {
+    white-space: nowrap;
+}
+
+.impact-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.78rem;
+}
+
+/* Achievements: icon beside the text, left-aligned, readable at every width */
+.achievement-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 16px;
+    row-gap: 6px;
+    align-content: start;
+    align-items: start;
+    text-align: left;
+    padding: 24px;
+}
+
+.achievement-icon {
+    grid-row: 1 / span 2;
+    font-size: 1.9rem;
+    line-height: 1;
+    margin: 2px 0 0;
+}
+
+.achievement-card h4 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.achievement-card p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+/* Keyboard focus */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+}
+
+/* Tablet and below: hamburger menu, stacked hero, no overlapping scroll cue */
+@media (max-width: 1024px) {
+    .nav-links,
+    .nav-cta {
+        display: none;
+    }
+
+    .nav-toggle {
+        display: flex;
+        z-index: 1001;
+    }
+
+    .scroll-indicator {
+        display: none;
+    }
+
+    .hero-visual {
+        margin-bottom: 24px;
+    }
+
+    .about-grid {
+        gap: 40px;
+    }
+
+    .about-image {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    .code-window {
+        margin-top: 0;
+        text-align: left;
+    }
+
+    .contact-item {
+        text-align: left;
+    }
+}
+
+@media (max-height: 760px) and (min-width: 1025px) {
+    .scroll-indicator {
+        display: none;
+    }
+}
+
+/* Phones */
+@media (max-width: 768px) {
+    .section {
+        padding: 64px 0;
+    }
+
+    .section-header {
+        margin-bottom: 32px;
+    }
+
+    .section-tag {
+        padding: 0;
+        font-size: 0.875rem;
+    }
+
+    .hero {
+        padding-top: 88px;
+    }
+
+    .hero-visual {
+        margin-bottom: 4px;
+    }
+
+    .hero-cta {
+        width: 100%;
+        max-width: 320px;
+        align-items: stretch;
+    }
+
+    .hero-cta .btn,
+    .hero-cta .download-group,
+    .hero-cta .btn-download {
+        width: 100%;
+        max-width: none;
+        justify-content: center;
+    }
+
+    .hero-cta .btn-download {
+        padding: 15px 24px;
+    }
+
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        width: 100%;
+        max-width: 360px;
+    }
+
+    .stat {
+        min-width: 0;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+        line-height: 1.35;
+    }
+
+    .achievement-card {
+        padding: 20px 18px;
+    }
+}
+
+@media (max-width: 640px) {
+    .achievements-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .project-impact-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 14px 8px;
+    }
+
+    .impact-divider {
+        display: none;
+    }
+
+    .impact-stat {
+        text-align: center;
+    }
+
+    .impact-label {
+        font-size: 0.68rem;
+        line-height: 1.3;
+    }
+
+    .achievement-card {
+        display: grid;
+        gap: 6px 14px;
+        align-items: start;
+    }
+
+    .achievement-icon {
+        font-size: 1.7rem;
+    }
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .aos-init {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
 /* Print Styles */
 @media print {
 
