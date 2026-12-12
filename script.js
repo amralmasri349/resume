@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSmoothScroll();
     initSectionGlow();
     initDownloadButtons();
+    initFilmFacade();
 });
 
 // ========================================
@@ -30,6 +31,7 @@ class FlavorEngine {
     }
 
     apply() {
+        document.documentElement.dataset.flavor = this.flavor;
         if (this.flavor === 'default') return;
 
         this.swapTextContent();
@@ -235,101 +237,297 @@ function initSectionGlow() {
     });
 }
 
-// Neural Network Background Animation
+// Night-sky background behind the whole page: static stars, redrawn only when the width changes
 function initNeuralBackground() {
     const canvas = document.getElementById('neural-canvas');
-    if (!canvas) return;
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let lastW = 0;
+        const draw = () => {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            if (w === lastW) return;
+            lastW = w;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            let seed = 11;
+            const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const count = Math.round((w * h) / 9000);
+            for (let i = 0; i < count; i++) {
+                const a = rand() * 0.45 + 0.06;
+                ctx.fillStyle = rand() < 0.15 ? `rgba(232,197,138,${a})` : `rgba(244,239,230,${a})`;
+                ctx.beginPath();
+                ctx.arc(rand() * w, rand() * h, rand() * 0.9 + 0.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        };
+        draw();
+        window.addEventListener('resize', draw);
+    }
+    initHeroScene();
+}
+
+// Hero scene: a drone swarm over desert dunes at night, moving between formations
+function initHeroScene() {
+    const canvas = document.getElementById('hero-scene');
+    const hero = document.querySelector('.hero');
+    if (!canvas || !hero) return;
 
     const ctx = canvas.getContext('2d');
-    let particles = [];
-    let animationId;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, scale = 1, linkDist = 100;
+    let stars = [], drones = [], formations = [];
+    let current = 0, lastSwitch = 0, visible = true, rafId = 0, lastW = 0;
+    const pointer = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5 };
 
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    // Soft glow sprite, drawn once
+    const glow = document.createElement('canvas');
+    glow.width = glow.height = 64;
+    const g = glow.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(190,248,255,0.95)');
+    grad.addColorStop(0.22, 'rgba(103,232,249,0.4)');
+    grad.addColorStop(1, 'rgba(103,232,249,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+
+    const lattice = (n, cx, cy, s) => {
+        const cols = Math.ceil(Math.sqrt(n * 1.8));
+        const rows = Math.ceil(n / cols);
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+            const r = Math.floor(i / cols), c = i % cols;
+            const x = (c - (cols - 1) / 2 + (r % 2 ? 0.5 : 0)) * (2.2 * s / cols);
+            const y = (r - (rows - 1) / 2) * (1.2 * s / rows);
+            pts.push({ x: cx + x, y: cy + y });
+        }
+        return pts;
+    };
+    const ring = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+        return { x: cx + Math.cos(a) * s * 0.95, y: cy + Math.sin(a) * s * 0.62 };
+    });
+    const chevron = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
+        const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+        const step = (2 * s) / n;
+        return { x: cx + Math.abs(k) * -step * 1.15 + s * 0.45, y: cy + k * step * 0.95 };
+    });
+    const wave = (n, cx, cy, s) => Array.from({ length: n }, (_, i) => {
+        const u = i / (n - 1);
+        return { x: cx + (u - 0.5) * s * 2.2, y: cy + Math.sin(u * Math.PI * 2) * s * 0.28 + (i % 2 ? s * 0.12 : 0) };
+    });
+
+    function layout() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = hero.clientWidth;
+        H = hero.clientHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const mobile = W < 769;
+        const n = mobile ? 18 : 30;
+        const cx = mobile ? W * 0.5 : W * 0.76;
+        const cy = mobile ? H * 0.16 : H * 0.29;
+        scale = mobile ? Math.min(W * 0.36, H * 0.12) : Math.min(W * 0.14, H * 0.19);
+        linkDist = scale * (mobile ? 0.75 : 0.55);
+        formations = [lattice(n, cx, cy, scale), ring(n, cx, cy, scale), chevron(n, cx, cy, scale), wave(n, cx, cy, scale)];
+        if (drones.length !== n) {
+            drones = formations[0].map(p => ({
+                x: p.x + (Math.random() - 0.5) * scale * 3,
+                y: p.y + (Math.random() - 0.5) * scale * 1.5,
+                ph: Math.random() * Math.PI * 2
+            }));
+        }
+        stars = [];
+        const count = Math.round((W * H) / 5200);
+        for (let i = 0; i < count; i++) {
+            stars.push({ x: Math.random() * W, y: Math.random() * H * 0.72, r: Math.random() * 1 + 0.2, a: Math.random() * 0.6 + 0.1, tw: Math.random() * Math.PI * 2 });
+        }
     }
 
-    class Particle {
-        constructor() {
-            this.reset();
+    function drawSky(t) {
+        for (const s of stars) {
+            const a = s.a * (0.65 + 0.35 * Math.sin(t * 1.3 + s.tw));
+            ctx.fillStyle = `rgba(244,239,230,${a.toFixed(3)})`;
+            ctx.fillRect(s.x, s.y, s.r, s.r);
         }
-
-        reset() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.vx = (Math.random() - 0.5) * 0.5;
-            this.vy = (Math.random() - 0.5) * 0.5;
-            this.radius = Math.random() * 2 + 1;
-            this.opacity = Math.random() * 0.5 + 0.2;
-        }
-
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
-
-            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-        }
-
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(59, 130, 246, ${this.opacity})`;
-            ctx.fill();
-        }
+        // Low warm glow on the horizon, like the last light behind the dunes
+        const hx = W * (W < 769 ? 0.5 : 0.74), hy = H * 0.86;
+        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(W, H) * 0.55);
+        hg.addColorStop(0, 'rgba(232,197,138,0.30)');
+        hg.addColorStop(0.35, 'rgba(201,151,79,0.10)');
+        hg.addColorStop(1, 'rgba(201,151,79,0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, 0, W, H);
     }
 
-    function init() {
-        resize();
-        particles = [];
-        const particleCount = Math.floor((canvas.width * canvas.height) / 15000);
-        for (let i = 0; i < Math.min(particleCount, 100); i++) {
-            particles.push(new Particle());
+    function drawSwarm(t, step) {
+        const target = formations[current];
+        const ox = (pointer.sx - 0.5) * 24, oy = (pointer.sy - 0.5) * 14;
+        const k = 1 - Math.pow(1 - 0.035, step);
+        for (let i = 0; i < drones.length; i++) {
+            const d = drones[i], p = target[i];
+            const tx = p.x + ox + Math.sin(t * 0.9 + d.ph) * 4;
+            const ty = p.y + oy + Math.cos(t * 0.7 + d.ph) * 3;
+            d.x += (tx - d.x) * k;
+            d.y += (ty - d.y) * k;
         }
-    }
-
-    function connectParticles() {
-        const maxDistance = 150;
-
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x;
-                const dy = particles[i].y - particles[j].y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < maxDistance) {
-                    const opacity = (1 - distance / maxDistance) * 0.3;
+        ctx.lineWidth = 1;
+        const max2 = linkDist * linkDist;
+        for (let i = 0; i < drones.length; i++) {
+            for (let j = i + 1; j < drones.length; j++) {
+                const dx = drones[i].x - drones[j].x, dy = drones[i].y - drones[j].y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < max2) {
+                    const a = (1 - Math.sqrt(d2) / linkDist) * 0.38;
+                    ctx.strokeStyle = `rgba(103,232,249,${a.toFixed(3)})`;
                     ctx.beginPath();
-                    ctx.strokeStyle = `rgba(59, 130, 246, ${opacity})`;
-                    ctx.lineWidth = 0.5;
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.moveTo(drones[i].x, drones[i].y);
+                    ctx.lineTo(drones[j].x, drones[j].y);
                     ctx.stroke();
                 }
             }
         }
+        ctx.globalCompositeOperation = 'lighter';
+        for (const d of drones) ctx.drawImage(glow, d.x - 15, d.y - 15, 30, 30);
+        ctx.globalCompositeOperation = 'source-over';
+        for (const d of drones) {
+            ctx.fillStyle = '#effdff';
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+            if (Math.sin(t * 2.4 + d.ph * 3) > 0.93) {
+                ctx.fillStyle = 'rgba(232,197,138,0.95)';
+                ctx.beginPath();
+                ctx.arc(d.x + 4, d.y + 1, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
     }
 
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        particles.forEach(particle => {
-            particle.update();
-            particle.draw();
+    function drawDunes(t) {
+        const mobile = W < 769;
+        const layers = [
+            { base: 0.81, amp: 0.045, f: 1.6, sp: 0.010, top: '#1d2944', bottom: '#0d1527', rim: 0.30 },
+            { base: 0.875, amp: 0.04, f: 2.3, sp: 0.016, top: '#131d33', bottom: '#090e1b', rim: 0.22 },
+            { base: 0.94, amp: 0.035, f: 3.1, sp: 0.024, top: '#0b1120', bottom: '#05070d', rim: 0.15 }
+        ];
+        layers.forEach((L, idx) => {
+            const base = H * (mobile ? L.base + 0.03 : L.base);
+            const amp = H * L.amp;
+            const yAt = x => {
+                const u = x / W;
+                return base
+                    - Math.sin(u * Math.PI * L.f + t * L.sp + idx * 1.7) * amp
+                    - Math.sin(u * Math.PI * L.f * 2.7 + t * L.sp * 1.6 + idx) * amp * 0.35;
+            };
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, yAt(x));
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            const fill = ctx.createLinearGradient(0, base - amp * 1.4, 0, H);
+            fill.addColorStop(0, L.top);
+            fill.addColorStop(1, L.bottom);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.beginPath();
+            for (let x = 0; x <= W + 8; x += 8) {
+                const y = yAt(x);
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = `rgba(232,197,138,${L.rim})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
         });
-
-        connectParticles();
-        animationId = requestAnimationFrame(animate);
     }
 
-    init();
-    animate();
+    let lastT = 0;
+    function frame(now) {
+        rafId = 0;
+        const t = now / 1000;
+        const step = lastT ? Math.min((now - lastT) / 16.67, 4) : 1;
+        lastT = now;
+        if (!lastSwitch) lastSwitch = now;
+        if (now - lastSwitch > 5200) {
+            current = (current + 1) % formations.length;
+            lastSwitch = now;
+        }
+        pointer.sx += (pointer.x - pointer.sx) * 0.05;
+        pointer.sy += (pointer.y - pointer.sy) * 0.05;
+        ctx.clearRect(0, 0, W, H);
+        drawSky(t);
+        drawSwarm(t, step);
+        drawDunes(t);
+        if (visible && !reduceMotion) rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+        if (!rafId && visible && !document.hidden) {
+            lastT = 0;
+            rafId = requestAnimationFrame(frame);
+        }
+    }
+
+    layout();
+    if (reduceMotion) {
+        drones.forEach((d, i) => { d.x = formations[0][i].x; d.y = formations[0][i].y; });
+        frame(0);
+    } else {
+        start();
+    }
 
     window.addEventListener('resize', () => {
-        cancelAnimationFrame(animationId);
-        init();
-        animate();
+        if (hero.clientWidth === lastW && Math.abs(hero.clientHeight - H) < 120) return;
+        lastW = hero.clientWidth;
+        layout();
+        if (reduceMotion) frame(0);
     });
+    lastW = hero.clientWidth;
+
+    hero.addEventListener('pointermove', e => {
+        const r = hero.getBoundingClientRect();
+        pointer.x = (e.clientX - r.left) / r.width;
+        pointer.y = (e.clientY - r.top) / r.height;
+    });
+
+    new IntersectionObserver(entries => {
+        visible = entries[0].isIntersecting;
+        if (visible && !reduceMotion) start();
+    }).observe(hero);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !reduceMotion) start();
+    });
+}
+
+// Film poster: load the YouTube player only when someone presses play
+function initFilmFacade() {
+    const facade = document.getElementById('film-facade');
+    if (!facade) return;
+    const img = facade.querySelector('img');
+    if (img) {
+        const useHq = () => {
+            if (img.src.includes('maxresdefault')) img.src = img.src.replace('maxresdefault', 'hqdefault');
+        };
+        img.addEventListener('load', () => { if (img.naturalWidth && img.naturalWidth < 400) useHq(); });
+        img.addEventListener('error', useHq);
+        if (img.complete && img.naturalWidth && img.naturalWidth < 400) useHq();
+    }
+    facade.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${facade.dataset.video}?autoplay=1&rel=0`;
+        iframe.title = "Desert's Secret, an AI film by Amr Almasri";
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.setAttribute('frameborder', '0');
+        facade.replaceChildren(iframe);
+        facade.classList.remove('video-facade');
+    }, { once: true });
 }
 
 // Typing Effect
@@ -452,8 +650,8 @@ function initScrollAnimations() {
     style.textContent = `
         .aos-init {
             opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
+            transform: translateY(18px);
+            transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
         }
         
         .aos-init.animate-in {
@@ -462,7 +660,7 @@ function initScrollAnimations() {
         }
         
         [data-aos="fade-right"].aos-init {
-            transform: translateX(-30px);
+            transform: translateX(-18px);
         }
         
         [data-aos="fade-right"].aos-init.animate-in {
@@ -470,7 +668,7 @@ function initScrollAnimations() {
         }
         
         [data-aos="zoom-in"].aos-init {
-            transform: scale(0.9);
+            transform: scale(0.97);
         }
         
         [data-aos="zoom-in"].aos-init.animate-in {
@@ -619,29 +817,6 @@ function initDownloadButtons() {
 
     console.log('Download buttons initialized');
 }
-
-initParallax();
-
-// Add hover effects to cards
-document.querySelectorAll('.skill-category, .project-card:not(.featured-full), .achievement-card').forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        const rotateX = (y - centerY) / 20;
-        const rotateY = (centerX - x) / 20;
-
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
-    });
-});
 
 // Console Easter Egg
 console.log(`
