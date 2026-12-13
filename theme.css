@@ -1039,3 +1039,71 @@ body::after {
     width: 28px;
     height: 28px;
 }
+
+/* SVU feature tiles and education line art */
+.feature-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    margin-top: 1px;
+    border-radius: 10px;
+    color: var(--dune);
+    background: rgba(232, 197, 138, 0.08);
+    border: 1px solid rgba(232, 197, 138, 0.28);
+}
+
+.feature-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.project-feature {
+    gap: 14px;
+}
+
+.education-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.education-content {
+    position: relative;
+    z-index: 1;
+}
+
+.education-art {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    width: 92px;
+    height: 92px;
+    transform: translateY(-50%);
+    color: var(--dune);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+@media (min-width: 769px) and (max-width: 1259px) {
+    .education-art {
+        left: 32px;
+        right: auto;
+        top: 86px;
+        width: 46px;
+        height: 46px;
+        transform: none;
+        opacity: 0.5;
+    }
+}
+
+@media (max-width: 768px) {
+    .education-art {
+        top: 18px;
+        right: 18px;
+        width: 40px;
+        height: 40px;
+        transform: none;
+        opacity: 0.5;
+    }
+}
