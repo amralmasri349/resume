@@ -164,21 +164,21 @@
                     </p>
                     <div class="about-highlights">
                         <div class="highlight-item">
-                            <div class="highlight-icon">🎯</div>
+                            <div class="highlight-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></div>
                             <div>
                                 <h4>Mission-Driven</h4>
                                 <p>Building AI that solves real-world problems</p>
                             </div>
                         </div>
                         <div class="highlight-item">
-                            <div class="highlight-icon">🚀</div>
+                            <div class="highlight-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg></div>
                             <div>
                                 <h4>Innovation-Focused</h4>
                                 <p>Always exploring cutting-edge technologies</p>
                             </div>
                         </div>
                         <div class="highlight-item">
-                            <div class="highlight-icon">👥</div>
+                            <div class="highlight-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><path d="M6.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><circle cx="4.8" cy="10" r="2"/><path d="M1.5 18.5c0-2.3 1.3-4.1 3.2-4.4"/><circle cx="19.2" cy="10" r="2"/><path d="M22.5 18.5c0-2.3-1.3-4.1-3.2-4.4"/></svg></div>
                             <div>
                                 <h4>Team Leader</h4>
                                 <p>Mentoring and growing dev teams</p>
@@ -571,34 +571,54 @@
                         <div class="project-overlay">
                             <span class="project-category">IoT / Geospatial</span>
                         </div>
-                        <div class="project-icon-display">
-                            <div class="project-icon-glow iot-glow"></div>
-                            <svg class="project-svg-icon" viewBox="0 0 64 64" fill="none">
-                                <!-- Central hub -->
-                                <circle cx="32" cy="32" r="8" fill="url(#iotGrad)" opacity="0.9"/>
-                                <circle cx="32" cy="32" r="4" fill="#fff" opacity="0.8"/>
-                                <!-- Signal rings -->
-                                <circle cx="32" cy="32" r="14" stroke="#22d3ee" stroke-width="1.5" opacity="0.6" fill="none"/>
-                                <circle cx="32" cy="32" r="22" stroke="#22d3ee" stroke-width="1" opacity="0.3" fill="none"/>
-                                <circle cx="32" cy="32" r="29" stroke="#22d3ee" stroke-width="0.7" opacity="0.15" fill="none"/>
-                                <!-- Satellite nodes -->
-                                <circle cx="32" cy="10" r="3" fill="#06b6d4"/>
-                                <circle cx="50" cy="42" r="3" fill="#06b6d4"/>
-                                <circle cx="14" cy="42" r="3" fill="#06b6d4"/>
-                                <!-- Connection lines -->
-                                <line x1="32" y1="24" x2="32" y2="13" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
-                                <line x1="38" y1="36" x2="47" y2="42" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
-                                <line x1="26" y1="36" x2="17" y2="42" stroke="#22d3ee" stroke-width="1" opacity="0.5"/>
-                                <!-- Location pin -->
-                                <path d="M32 46 L32 56 M28 56 L36 56" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
-                                <defs>
-                                    <radialGradient id="iotGrad" cx="50%" cy="50%" r="50%">
-                                        <stop offset="0%" stop-color="#22d3ee"/>
-                                        <stop offset="100%" stop-color="#0891b2"/>
-                                    </radialGradient>
-                                </defs>
-                            </svg>
-                        </div>
+                        <svg class="project-scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of three ports joined by shipping routes, with live-tracked assets">
+                            <defs>
+                                <linearGradient id="gpsSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2c60"/><stop offset="1" stop-color="#121e46"/></linearGradient>
+                                <radialGradient id="gpsGlow" cx="0.55" cy="0.42" r="0.6"><stop offset="0" stop-color="#67e8f9" stop-opacity="0.13"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient>
+                                <pattern id="gpsGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#f4efe6" stroke-opacity="0.05"/></pattern>
+                            </defs>
+                            <rect width="360" height="180" fill="#0d1838"/>
+                            <path d="M0 0H236C222 26 238 46 214 66C192 84 206 104 180 122C156 140 166 160 150 180H0Z" fill="url(#gpsSea)"/>
+                            <rect width="360" height="180" fill="url(#gpsGrid)"/>
+                            <g fill="none" stroke="#f4efe6" stroke-opacity="0.07">
+                                <path d="M208 0C196 26 210 46 188 64C168 80 180 102 156 118C134 134 142 158 128 180"/>
+                                <path d="M178 0C168 26 180 46 160 62C142 76 152 100 130 114C110 128 116 156 104 180"/>
+                                <path d="M146 0C138 26 148 46 130 60C114 72 122 98 102 110C86 122 90 154 80 180"/>
+                            </g>
+                            <g fill="none" stroke="#e8c58a" stroke-opacity="0.13">
+                                <path d="M266 30q14-8 28 0t28 0t28 0"/>
+                                <path d="M246 74q14-8 28 0t28 0t28 0t28 0"/>
+                                <path d="M222 156q14-8 28 0t28 0t28 0t28 0t28 0"/>
+                            </g>
+                            <path d="M236 0C222 26 238 46 214 66C192 84 206 104 180 122C156 140 166 160 150 180" fill="none" stroke="#e8c58a" stroke-opacity="0.5" stroke-width="1.2"/>
+                            <rect width="360" height="180" fill="url(#gpsGlow)"/>
+                            <g fill="none" stroke="#e8c58a" stroke-width="1.3" stroke-dasharray="3 5" stroke-linecap="round" stroke-opacity="0.8">
+                                <path d="M216 38C190 50 170 74 187 94"/>
+                                <path d="M187 94C164 108 140 128 150 146"/>
+                                <path d="M216 38C176 46 120 78 50 128"/>
+                            </g>
+                            <path d="M234 42C262 52 284 80 310 104" fill="none" stroke="#f4efe6" stroke-opacity="0.32" stroke-dasharray="2 4" stroke-linecap="round"/>
+                            <g stroke="#e8c58a" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.9">
+                                <path d="M228 38h-12M199 94h-12M162 146h-12"/>
+                            </g>
+                            <g fill="#e8c58a">
+                                <rect x="233" y="31" width="6" height="4" opacity="0.8"/><rect x="240" y="31" width="6" height="4" opacity="0.45"/><rect x="233" y="36" width="6" height="4" opacity="0.55"/><rect x="240" y="36" width="6" height="4" opacity="0.85"/><rect x="247" y="36" width="6" height="4" opacity="0.4"/>
+                                <rect x="204" y="87" width="6" height="4" opacity="0.5"/><rect x="211" y="87" width="6" height="4" opacity="0.85"/><rect x="204" y="92" width="6" height="4" opacity="0.8"/><rect x="211" y="92" width="6" height="4" opacity="0.45"/><rect x="218" y="92" width="6" height="4" opacity="0.7"/>
+                                <rect x="167" y="139" width="6" height="4" opacity="0.75"/><rect x="167" y="144" width="6" height="4" opacity="0.45"/><rect x="174" y="144" width="6" height="4" opacity="0.8"/>
+                            </g>
+                            <rect x="306" y="102" width="20" height="13" rx="1.5" fill="none" stroke="#f4efe6" stroke-opacity="0.45"/>
+                            <path d="M306 106h20" stroke="#f4efe6" stroke-opacity="0.3"/>
+                            <g transform="translate(199 80)">
+                                <path d="M0 13C-5 7-7.5 3.6-7.5 0a7.5 7.5 0 0 1 15 0c0 3.6-2.5 7-7.5 13z" fill="#e8c58a"/>
+                                <circle cx="0" cy="0" r="2.6" fill="#0d1838"/>
+                            </g>
+                            <g fill="#67e8f9">
+                                <circle class="scene-pulse" cx="195" cy="52" r="3"/><circle cx="195" cy="52" r="3"/>
+                                <circle class="scene-pulse scene-pulse-late" cx="127" cy="77" r="3"/><circle cx="127" cy="77" r="3"/>
+                                <circle class="scene-pulse scene-pulse-later" cx="273" cy="68" r="3"/><circle cx="273" cy="68" r="3"/>
+                            </g>
+                            <text x="330" y="159" text-anchor="end" font-size="8" fill="#f4efe6" fill-opacity="0.38" font-family="Inter, system-ui, sans-serif">© Amr Almasri</text>
+                        </svg>
                     </div>
                     <div class="project-content">
                         <h3>GPS Asset Management System</h3>
@@ -616,29 +636,27 @@
                         <div class="project-overlay">
                             <span class="project-category">Flutter / Mobile</span>
                         </div>
-                        <div class="project-icon-display">
-                            <div class="project-icon-glow flutter-glow"></div>
-                            <svg class="project-svg-icon" viewBox="0 0 64 64" fill="none">
-                                <!-- Flutter bird shape -->
-                                <path d="M36 8 L52 24 L36 40 L28 32 L36 24 L28 16 Z" fill="url(#flutterGrad1)" opacity="0.9"/>
-                                <path d="M36 24 L52 40 L36 56 L28 48 Z" fill="url(#flutterGrad2)" opacity="0.8"/>
-                                <!-- Accent layer -->
-                                <path d="M36 40 L44 32 L36 24 L28 32 Z" fill="#64b5f6" opacity="0.7"/>
-                                <!-- Phone outline -->
-                                <rect x="10" y="18" width="14" height="28" rx="3" stroke="#818cf8" stroke-width="1.5" fill="none" opacity="0.4"/>
-                                <line x1="15" y1="42" x2="19" y2="42" stroke="#818cf8" stroke-width="1" opacity="0.4"/>
-                                <defs>
-                                    <linearGradient id="flutterGrad1" x1="28" y1="8" x2="52" y2="40">
-                                        <stop offset="0%" stop-color="#42a5f5"/>
-                                        <stop offset="100%" stop-color="#1565c0"/>
-                                    </linearGradient>
-                                    <linearGradient id="flutterGrad2" x1="28" y1="24" x2="52" y2="56">
-                                        <stop offset="0%" stop-color="#66bb6a"/>
-                                        <stop offset="100%" stop-color="#2e7d32"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                        </div>
+                        <svg class="project-scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A phone rising behind desert dunes, its home screen holding ten app icons">
+                            <defs>
+                                <radialGradient id="appsGlow" cx="0.5" cy="0.62" r="0.55"><stop offset="0" stop-color="#e8c58a" stop-opacity="0.2"/><stop offset="1" stop-color="#e8c58a" stop-opacity="0"/></radialGradient>
+                                <linearGradient id="appsBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b5c"/><stop offset="1" stop-color="#121c44"/></linearGradient>
+                            </defs>
+                            <rect width="360" height="180" fill="#0d1838"/>
+                            <rect width="360" height="180" fill="url(#appsGlow)"/>
+                            <g fill="#f4efe6" fill-opacity="0.45"><circle cx="40" cy="40" r="0.9"/><circle cx="78" cy="22" r="0.6"/><circle cx="96" cy="70" r="0.7"/><circle cx="286" cy="30" r="1"/><circle cx="318" cy="62" r="0.6"/><circle cx="268" cy="84" r="0.7"/><circle cx="60" cy="96" r="0.6"/><circle cx="340" cy="24" r="0.8"/><circle cx="24" cy="74" r="0.5"/><circle cx="300" cy="110" r="0.5"/></g>
+                            <g transform="translate(24 0)"><rect x="122" y="22" width="116" height="200" rx="20" fill="url(#appsBody)" stroke="#e8c58a" stroke-opacity="0.45"/>
+                            <rect x="129" y="29" width="102" height="186" rx="14" fill="#0b1531"/>
+                            <rect x="166" y="35" width="28" height="5" rx="2.5" fill="#1d2b5c"/>
+                            <g fill="#f4efe6" fill-opacity="0.05" stroke="#f4efe6" stroke-opacity="0.16"><rect x="158" y="50" width="19" height="19" rx="5"/><rect x="183" y="50" width="19" height="19" rx="5"/><rect x="208" y="50" width="19" height="19" rx="5"/><rect x="133" y="75" width="19" height="19" rx="5"/><rect x="183" y="75" width="19" height="19" rx="5"/><rect x="133" y="100" width="19" height="19" rx="5"/><rect x="158" y="100" width="19" height="19" rx="5"/></g>
+                            <g fill="#9aa3b5" fill-opacity="0" stroke="#9aa3b5" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(158 50)"><circle cx="9.5" cy="9.5" r="3.6"/></g><g transform="translate(183 50)"><path d="M7.5 6l6 3.5-6 3.5z"/></g><g transform="translate(208 50)"><path d="M6 13V9M9.5 13V6M13 13v-5"/></g><g transform="translate(133 75)"><path d="M5 11c1.5-2.5 3-2.5 4.5 0s3 2.5 4.5 0"/></g><g transform="translate(183 75)"><rect x="6" y="6" width="7" height="7" rx="1.5"/></g><g transform="translate(133 100)"><path d="M6 12.5l3.5-6 3.5 6z"/></g><g transform="translate(158 100)"><circle cx="7.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/></g></g>
+                            <g fill="#e8c58a" fill-opacity="0.13" stroke="#e8c58a" stroke-opacity="0.75"><rect x="133" y="50" width="19" height="19" rx="5"/><rect x="158" y="75" width="19" height="19" rx="5"/><rect x="208" y="75" width="19" height="19" rx="5"/></g>
+                            <g fill="none" stroke="#e8c58a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(133 50)"><path d="M3 8.2l6.5-3 6.5 3-6.5 3z"/><path d="M6 9.7v3.1c1.9 1.3 5.1 1.3 7 0V9.7"/><path d="M16 8.2v3.6"/></g><g transform="translate(158 75)"><path d="M3.2 6.3c2-.9 4.4-.9 6.3.3 1.9-1.2 4.3-1.2 6.3-.3v7.9c-2-.9-4.4-.9-6.3.3-1.9-1.2-4.3-1.2-6.3-.3z"/><path d="M9.5 6.6v7.9"/></g><g transform="translate(208 75)"><path d="M9.5 15.2s-5.6-3.1-5.6-6.8c0-1.6 1.2-2.9 2.8-2.9 1.2 0 2.2.7 2.8 1.6.6-.9 1.6-1.6 2.8-1.6 1.6 0 2.8 1.3 2.8 2.9 0 3.7-5.6 6.8-5.6 6.8z"/></g></g></g>
+                            <path d="M0 140C60 122 112 128 168 140C220 151 280 128 360 134V180H0Z" fill="#111c42"/>
+                            <path d="M0 140C60 122 112 128 168 140C220 151 280 128 360 134" fill="none" stroke="#e8c58a" stroke-opacity="0.22"/>
+                            <path d="M0 158C70 140 130 150 190 160C240 168 300 150 360 154V180H0Z" fill="#0b1430"/>
+                            <path d="M0 158C70 140 130 150 190 160C240 168 300 150 360 154" fill="none" stroke="#e8c58a" stroke-opacity="0.4"/>
+                            <text x="330" y="159" text-anchor="end" font-size="8" fill="#f4efe6" fill-opacity="0.38" font-family="Inter, system-ui, sans-serif">© Amr Almasri</text>
+                        </svg>
                     </div>
                     <div class="project-content">
                         <h3>JoyBox Apps on Google Play</h3>
@@ -703,32 +721,32 @@
             </div>
             <div class="achievements-grid">
                 <div class="achievement-card" data-aos="zoom-in">
-                    <div class="achievement-icon">🏆</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 13c0-3.6 2.4-6 6.5-6 0 4-2.6 6-6.5 6z"/><path d="M12 15.5c0-3-2-5-5.5-5 0 3.3 2.2 5 5.5 5z"/><path d="M7 21h10"/></svg></div>
                     <h4>UNDP Project Funding</h4>
                     <p>Shefaa (Lamsat Shifa), a medical app for doctors' appointments, patient consultations and charitable care, won project funding from the United Nations Development Programme (2024)</p>
                 </div>
                 <div class="achievement-card" data-aos="zoom-in" data-aos-delay="100">
-                    <div class="achievement-icon">🛡️</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l7.5 3v5.4c0 4.6-3.1 8.4-7.5 10-4.4-1.6-7.5-5.4-7.5-10V5.8z"/><path d="M8.7 12l2.3 2.3 4.4-4.6"/></svg></div>
                     <h4>SAIF 2026</h4>
                     <p>Co-created NASAQ with Mahnour Taher: Arabic-command AI for Civil Defense drone swarms, which qualified among 1,200 teams from 55 nationalities (Riyadh, 2026)</p>
                 </div>
                 <div class="achievement-card" data-aos="zoom-in" data-aos-delay="200">
-                    <div class="achievement-icon">🎬</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9.5" width="18" height="11" rx="1.5"/><path d="M3.4 9.5l-.8-3.6 16.5-3.6.8 3.6"/><path d="M7.2 5.4l2.9 3.4M12.4 4.3l2.9 3.4"/><path d="M10.5 13v4.5l3.8-2.25z"/></svg></div>
                     <h4>1 Billion Followers Summit</h4>
                     <p>AI Film Award entry with “Desert's Secret”, a tribute to the legacy of Sheikh Zayed (Dubai, 2026)</p>
                 </div>
                 <div class="achievement-card" data-aos="zoom-in">
-                    <div class="achievement-icon">🌍</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7h14.8M4.6 17h14.8"/></svg></div>
                     <h4>Allam Challenge</h4>
                     <p>Competed in international technology competition held in Saudi Arabia (2024)</p>
                 </div>
                 <div class="achievement-card" data-aos="zoom-in" data-aos-delay="100">
-                    <div class="achievement-icon">💡</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 17.5h5.6M10.2 20.8h3.6"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1 1.3 1 2.1v.4h5.4v-.4c0-.8.3-1.6 1-2.1A6.2 6.2 0 0 0 12 2.8z"/><path d="M12 6.5l-1.6 3.3h3.2L12 13.1"/></svg></div>
                     <h4>Innovation Hackathons</h4>
                     <p>Participated in Innovation Hackathon and Awqaf Tech Hackathon in Saudi Arabia</p>
                 </div>
                 <div class="achievement-card" data-aos="zoom-in" data-aos-delay="200">
-                    <div class="achievement-icon">🎓</div>
+                    <div class="achievement-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="10.5" rx="1.5"/><path d="M2 19.5h20"/><path d="M10 7.6L7.8 9.75 10 11.9M14 7.6l2.2 2.15L14 11.9"/></svg></div>
                     <h4>One Million Arab Coders</h4>
                     <p>UAE Government Initiative (2018)</p>
                 </div>
@@ -845,7 +863,7 @@
                 </div>
                 <div class="contact-cta">
                     <div class="cta-card">
-                        <div class="cta-icon">📧</div>
+                        <div class="cta-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/></svg></div>
                         <h3>Ready to work together?</h3>
                         <p>I'm excited to bring my AI expertise and leadership experience to your team.</p>
                         <a href="mailto:ammspagpersonal@gmail.com?subject=Job%20Opportunity%20-%20Flutter%20%26%20AI%20Engineer"
