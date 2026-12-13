@@ -1107,3 +1107,13 @@ body::after {
         opacity: 0.5;
     }
 }
+
+/* Contact column may shrink below the email's length on very small phones */
+.contact-info,
+.contact-item > div {
+    min-width: 0;
+}
+
+.contact-item span {
+    overflow-wrap: anywhere;
+}
